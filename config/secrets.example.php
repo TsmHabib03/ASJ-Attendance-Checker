@@ -28,7 +28,4 @@ return [
     'MAIL_REPLY_TO_EMAIL' => '',
     'MAIL_REPLY_TO_NAME' => '',
 
-    // SMS gateway — see ANDROID_SMS_SETUP.md
-    'SMS_API_URL' => '',
-    'SMS_API_KEY' => '',
 ];

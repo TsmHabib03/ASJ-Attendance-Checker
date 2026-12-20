@@ -18,23 +18,32 @@ return [
     // GENERAL SMS SETTINGS
     // =========================================================================
     
-    'enabled' => true, // Set to true to enable SMS notifications
-    'enabled' => true, // Set to true to enable SMS notifications
-    'provider' => 'custom', // Switched to 'custom' for Android SMS Gateway
+    'enabled' => filter_var(getenv('SMS_ENABLED') ?: 'true', FILTER_VALIDATE_BOOLEAN),
+    'provider' => getenv('SMS_PROVIDER') ?: 'custom',
     
-    // ... (lines 24-75 unchanged)
+    'semaphore' => [
+        'api_url' => 'https://api.semaphore.co/api/v4/messages',
+        'sender_name' => getenv('SMS_SENDER_NAME') ?: 'ASJ-ATTEND',
+    ],
+
+    'twilio' => [
+        'account_sid' => getenv('TWILIO_ACCOUNT_SID') ?: '',
+        'auth_token' => getenv('TWILIO_AUTH_TOKEN') ?: '',
+        'from_number' => getenv('TWILIO_FROM_NUMBER') ?: '',
+    ],
+
+    'vonage' => [
+        'api_key' => getenv('VONAGE_API_KEY') ?: '',
+        'api_secret' => getenv('VONAGE_API_SECRET') ?: '',
+        'from_name' => getenv('VONAGE_FROM_NAME') ?: 'ASJ-ATTEND',
+    ],
 
     'custom' => [
-        // REPLACE WITH YOUR PHONE'S LOCAL IP ADDRESS
-        // Example: http://192.168.1.5:8080/v1/sms
-        // Make sure your PC and Phone are on the SAME WiFi network
-        'api_url' => 'http://192.168.1.XXX:8080/v1/sms', 
-        
-        'api_key' => '', // Leave empty if your app doesn't use one, or put the password here
+        'api_url' => getenv('SMS_API_URL') ?: '',
+        'api_key' => getenv('SMS_API_KEY') ?: '',
         'method' => 'POST',
         'headers' => [
             'Content-Type: application/json',
-            // 'Authorization: Bearer YOUR_TOKEN' // Uncomment if needed
         ],
         // Parameter mapping - maps our fields to the API's expected fields
         // Adjust these to match your Android App's API requirements

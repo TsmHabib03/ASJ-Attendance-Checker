@@ -98,6 +98,8 @@ Invoke-WebRequest -Uri "http://localhost/ACSCCI-Attendance-Checker/api/get_today
 8) Email / SMTP (optional)
 - If you plan to use emails, set SMTP credentials in `config/secrets.local.php`. Use an app password for Gmail or use your SMTP provider.
 
+SMS credentials and gateway settings must be provided through the PHP process environment. For Semaphore, set `SMS_PROVIDER=semaphore` and `SMS_API_KEY`; for the Android gateway, set `SMS_PROVIDER=custom` and `SMS_API_URL` (plus `SMS_API_KEY` if required by the gateway). `.env.example` contains placeholders only, and PHP does not load `.env` files automatically.
+
 9) Security & deployment notes
 - Never commit `secrets.local.php` with real credentials.
 - For production, use environment variables or a secure secrets store.

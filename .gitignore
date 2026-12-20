@@ -1,6 +1,7 @@
 # --- Local secrets: never commit credentials ---
 .env
 .env.*
+!.env.example
 *.local.php
 config/secrets.local.php
 credentials*.json

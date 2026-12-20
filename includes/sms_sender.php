@@ -115,34 +115,36 @@ class SmsSender {
      * @return array Result
      */
     private function sendViaSemaphore(string $mobileNumber, string $message): array {
-        $config = $this->config['semaphore'];
-        
-        if (empty($config['api_key'])) {
+        $config = $this->config['semaphore'] ?? [];
+        $apiKey = getenv('SMS_API_KEY');
+
+        if (!is_string($apiKey) || trim($apiKey) === '') {
             return ['success' => false, 'message' => 'Semaphore API key not configured'];
         }
         
         $params = [
-            'apikey' => $config['api_key'],
+            'apikey' => $apiKey,
             'number' => $mobileNumber,
             'message' => $message,
             'sendername' => $config['sender_name'] ?? 'ASJ-ATTEND'
         ];
         
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $config['api_url']);
+        curl_setopt($ch, CURLOPT_URL, $config['api_url'] ?? 'https://api.semaphore.co/api/v4/messages');
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($params));
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
         curl_setopt($ch, CURLOPT_TIMEOUT, 30);
         
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $error = curl_error($ch);
+        $requestFailed = $response === false;
         curl_close($ch);
         
-        if ($error) {
-            return ['success' => false, 'message' => 'cURL Error: ' . $error];
+        if ($requestFailed) {
+            return ['success' => false, 'message' => 'SMS provider request failed'];
         }
         
         $responseData = json_decode($response, true);
@@ -151,15 +153,13 @@ class SmsSender {
             return [
                 'success' => true, 
                 'message' => 'SMS sent successfully',
-                'message_id' => $responseData[0]['message_id'],
-                'provider_response' => $response
+                'message_id' => $responseData[0]['message_id']
             ];
         }
         
         return [
             'success' => false, 
-            'message' => 'Failed to send SMS',
-            'provider_response' => $response
+            'message' => 'Failed to send SMS'
         ];
     }
     

@@ -27,18 +27,17 @@ You need an Android app that acts as a server to receive requests from your PC a
 2.  Type the IP address shown on your phone app (e.g., `http://192.168.1.5:8080`).
 3.  If it loads (or gives a response), the connection is working.
 
-## Step 4: Update Your Config
-1.  Open the file: `c:\xampp\htdocs\ACSCCI-Attendance-Checker\config\sms_config.php`
-2.  Locate the `'custom'` section (around line 77).
-3.  Update the `'api_url'` to match your phone's IP address.
+## Step 4: Configure the SMS gateway
+Set `SMS_PROVIDER=custom` and `SMS_API_URL` in the PHP server environment. For example:
 
-```php
-'api_url' => 'http://192.168.1.XXX:8080/v1/sms', // Replace 192.168.1.XXX with your phone's IP
+```text
+SMS_PROVIDER=custom
+SMS_API_URL=http://your-phone-ip:8080/v1/sms
 ```
 
 *Note: The exact URL path (`/v1/sms`) depends on which app you installed. Check the app's documentation or "Help" screen for the correct API Endpoint.*
 
+Do not put gateway credentials in `config/sms_config.php` or commit a real `.env` file. The application reads these settings from the process environment; `.env` files are not loaded automatically by PHP.
+
 ## Step 5: Test
-1.  Go to the Admin Panel > SMS Logs.
-2.  Click "Test SMS".
-3.  Check your phone to see if it sends the message.
+Use the Admin Panel > SMS Logs only when ready to send a real message. Do not test with real recipients or credentials in development.
