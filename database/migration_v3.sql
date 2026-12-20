@@ -468,13 +468,7 @@ BEGIN
     IF p_user_type = 'student' THEN
         IF v_session = 'morning' THEN
             IF p_action = 'time_in' THEN
-                INSERT INTO attendance (lrn, date, morning_time_in, is_late_morning, status)
-                VALUES (p_user_id, p_date, p_time, v_is_late, IF(v_is_late, 'late', 'present'))
-                ON DUPLICATE KEY UPDATE 
-                    morning_time_in = p_time,
-                    is_late_morning = v_is_late,
-                    status = IF(v_is_late, 'late', 'present'),
-                    updated_at = CURRENT_TIMESTAMP;
+
             ELSE
                 UPDATE attendance 
                 SET morning_time_out = p_time, updated_at = CURRENT_TIMESTAMP
@@ -482,12 +476,7 @@ BEGIN
             END IF;
         ELSE
             IF p_action = 'time_in' THEN
-                INSERT INTO attendance (lrn, date, afternoon_time_in, is_late_afternoon, status)
-                VALUES (p_user_id, p_date, p_time, v_is_late, IF(v_is_late, 'late', 'present'))
-                ON DUPLICATE KEY UPDATE 
-                    afternoon_time_in = p_time,
-                    is_late_afternoon = v_is_late,
-                    updated_at = CURRENT_TIMESTAMP;
+
             ELSE
                 UPDATE attendance 
                 SET afternoon_time_out = p_time, updated_at = CURRENT_TIMESTAMP
@@ -498,13 +487,7 @@ BEGIN
     ELSE
         IF v_session = 'morning' THEN
             IF p_action = 'time_in' THEN
-                INSERT INTO teacher_attendance (employee_id, date, morning_time_in, is_late_morning, status)
-                VALUES (p_user_id, p_date, p_time, v_is_late, IF(v_is_late, 'late', 'present'))
-                ON DUPLICATE KEY UPDATE 
-                    morning_time_in = p_time,
-                    is_late_morning = v_is_late,
-                    status = IF(v_is_late, 'late', 'present'),
-                    updated_at = CURRENT_TIMESTAMP;
+
             ELSE
                 UPDATE teacher_attendance 
                 SET morning_time_out = p_time, updated_at = CURRENT_TIMESTAMP
@@ -512,12 +495,7 @@ BEGIN
             END IF;
         ELSE
             IF p_action = 'time_in' THEN
-                INSERT INTO teacher_attendance (employee_id, date, afternoon_time_in, is_late_afternoon, status)
-                VALUES (p_user_id, p_date, p_time, v_is_late, IF(v_is_late, 'late', 'present'))
-                ON DUPLICATE KEY UPDATE 
-                    afternoon_time_in = p_time,
-                    is_late_afternoon = v_is_late,
-                    updated_at = CURRENT_TIMESTAMP;
+
             ELSE
                 UPDATE teacher_attendance 
                 SET afternoon_time_out = p_time, updated_at = CURRENT_TIMESTAMP
@@ -563,14 +541,7 @@ BEGIN
     END IF;
     
     -- Insert student record
-    INSERT INTO students (
-        lrn, first_name, middle_name, last_name, 
-        sex, mobile_number, class, section
-    )
-    VALUES (
-        p_lrn, p_first_name, p_middle_name, p_last_name,
-        p_sex, p_mobile_number, p_class, p_section
-    );
+
     
     COMMIT;
 END$$
@@ -596,14 +567,7 @@ BEGIN
     START TRANSACTION;
     
     -- Insert teacher record
-    INSERT INTO teachers (
-        employee_id, first_name, middle_name, last_name, 
-        sex, mobile_number, department, position
-    )
-    VALUES (
-        p_employee_id, p_first_name, p_middle_name, p_last_name,
-        p_sex, p_mobile_number, p_department, p_position
-    );
+
     
     COMMIT;
 END$$

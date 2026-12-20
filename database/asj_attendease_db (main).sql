@@ -107,13 +107,6 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `MarkAttendance_v3` (IN `p_user_type
     IF p_user_type = 'student' THEN
         IF v_session = 'morning' THEN
             IF p_action = 'time_in' THEN
-                INSERT INTO attendance (lrn, date, morning_time_in, is_late_morning, status)
-                VALUES (p_user_id, p_date, p_time, v_is_late, IF(v_is_late, 'late', 'present'))
-                ON DUPLICATE KEY UPDATE 
-                    morning_time_in = p_time,
-                    is_late_morning = v_is_late,
-                    status = IF(v_is_late, 'late', 'present'),
-                    updated_at = CURRENT_TIMESTAMP;
             ELSE
                 UPDATE attendance 
                 SET morning_time_out = p_time, updated_at = CURRENT_TIMESTAMP
@@ -121,12 +114,6 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `MarkAttendance_v3` (IN `p_user_type
             END IF;
         ELSE
             IF p_action = 'time_in' THEN
-                INSERT INTO attendance (lrn, date, afternoon_time_in, is_late_afternoon, status)
-                VALUES (p_user_id, p_date, p_time, v_is_late, IF(v_is_late, 'late', 'present'))
-                ON DUPLICATE KEY UPDATE 
-                    afternoon_time_in = p_time,
-                    is_late_afternoon = v_is_late,
-                    updated_at = CURRENT_TIMESTAMP;
             ELSE
                 UPDATE attendance 
                 SET afternoon_time_out = p_time, updated_at = CURRENT_TIMESTAMP
@@ -137,13 +124,6 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `MarkAttendance_v3` (IN `p_user_type
     ELSE
         IF v_session = 'morning' THEN
             IF p_action = 'time_in' THEN
-                INSERT INTO teacher_attendance (employee_id, date, morning_time_in, is_late_morning, status)
-                VALUES (p_user_id, p_date, p_time, v_is_late, IF(v_is_late, 'late', 'present'))
-                ON DUPLICATE KEY UPDATE 
-                    morning_time_in = p_time,
-                    is_late_morning = v_is_late,
-                    status = IF(v_is_late, 'late', 'present'),
-                    updated_at = CURRENT_TIMESTAMP;
             ELSE
                 UPDATE teacher_attendance 
                 SET morning_time_out = p_time, updated_at = CURRENT_TIMESTAMP
@@ -151,12 +131,6 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `MarkAttendance_v3` (IN `p_user_type
             END IF;
         ELSE
             IF p_action = 'time_in' THEN
-                INSERT INTO teacher_attendance (employee_id, date, afternoon_time_in, is_late_afternoon, status)
-                VALUES (p_user_id, p_date, p_time, v_is_late, IF(v_is_late, 'late', 'present'))
-                ON DUPLICATE KEY UPDATE 
-                    afternoon_time_in = p_time,
-                    is_late_afternoon = v_is_late,
-                    updated_at = CURRENT_TIMESTAMP;
             ELSE
                 UPDATE teacher_attendance 
                 SET afternoon_time_out = p_time, updated_at = CURRENT_TIMESTAMP
@@ -191,14 +165,6 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `RegisterStudent_v3` (IN `p_lrn` VAR
     END IF;
     
     -- Insert student record
-    INSERT INTO students (
-        lrn, first_name, middle_name, last_name, 
-        sex, mobile_number, class, section
-    )
-    VALUES (
-        p_lrn, p_first_name, p_middle_name, p_last_name,
-        p_sex, p_mobile_number, p_class, p_section
-    );
     
     COMMIT;
 END$$
@@ -213,14 +179,6 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `RegisterTeacher` (IN `p_employee_id
     START TRANSACTION;
     
     -- Insert teacher record
-    INSERT INTO teachers (
-        employee_id, first_name, middle_name, last_name, 
-        sex, mobile_number, department, position
-    )
-    VALUES (
-        p_employee_id, p_first_name, p_middle_name, p_last_name,
-        p_sex, p_mobile_number, p_department, p_position
-    );
     
     COMMIT;
 END$$
@@ -267,51 +225,6 @@ CREATE TABLE `admin_activity_log` (
 -- Dumping data for table `admin_activity_log`
 --
 
-INSERT INTO `admin_activity_log` (`id`, `admin_id`, `username`, `action`, `details`, `ip_address`, `user_agent`, `created_at`) VALUES
-(1, 1, NULL, 'LOGOUT', 'Admin logged out', '::1', NULL, '2025-11-07 08:05:20'),
-(2, 1, NULL, 'DELETE_STUDENT', 'Deleted student: Zach Reihge Jaudian (LRN: 136514240419). Also deleted 0 attendance records.', '::1', NULL, '2025-11-07 08:14:57'),
-(3, 1, NULL, 'EDIT_SECTION', 'Updated section: KALACHUCHI', '::1', NULL, '2025-11-07 08:49:22'),
-(4, 1, NULL, 'DELETE_STUDENT', 'Deleted student: Zach Reihge Jaudian (LRN: 136514240419). Also deleted 0 attendance records.', '::1', NULL, '2025-11-07 08:51:10'),
-(5, 1, NULL, 'DELETE_SECTION', 'Deleted section: KALACHUCHI', '::1', NULL, '2025-11-07 08:51:23'),
-(6, 1, NULL, 'MANUAL_ATTENDANCE', 'Marked time_in for LRN: 136514240419 on 2025-11-08 at 15:09', '::1', NULL, '2025-11-08 07:09:32'),
-(7, 1, NULL, 'DELETE_STUDENT', 'Deleted student: Zach Reihge Jaudian (LRN: 136514240419). Also deleted 1 attendance records.', '::1', NULL, '2025-11-08 07:34:30'),
-(8, 1, NULL, 'DELETE_STUDENT', 'Deleted student: Zach Reihge Jaudian (LRN: 136514240419). Also deleted 1 attendance records.', '::1', NULL, '2025-11-08 07:46:55'),
-(9, 1, NULL, 'DELETE_STUDENT', 'Deleted student: Zach Reihge Jaudian (LRN: 136514240419). Also deleted 1 attendance records.', '::1', NULL, '2025-11-08 08:19:15'),
-(10, 1, NULL, 'DELETE_STUDENT', 'Deleted student: Zach Reihge Jaudian (LRN: 136514240419). Also deleted 1 attendance records.', '::1', NULL, '2025-11-08 08:27:21'),
-(11, 1, NULL, 'ADD_SECTION', 'Added section: Integrity', '::1', NULL, '2025-11-08 08:39:56'),
-(12, 1, NULL, 'ADD_SECTION', 'Added section: Excellence', '::1', NULL, '2025-11-08 08:40:24'),
-(13, 1, NULL, 'ADD_SECTION', 'Added section: Evangalization', '::1', NULL, '2025-11-08 08:40:40'),
-(14, 1, NULL, 'ADD_SECTION', 'Added section: Social Responsibility', '::1', NULL, '2025-11-08 08:40:54'),
-(15, 1, NULL, 'ADD_SECTION', 'Added section: Peace', '::1', NULL, '2025-11-08 08:41:06'),
-(16, 1, NULL, 'ADD_SECTION', 'Added section: Justice', '::1', NULL, '2025-11-08 08:41:23'),
-(17, 1, NULL, 'DELETE_STUDENT', 'Deleted student: Zach Reihge Jaudian (LRN: 136514240419). Also deleted 1 attendance records.', '::1', NULL, '2025-11-08 08:55:33'),
-(18, 1, NULL, 'DELETE_STUDENT', 'Deleted student: Zach Reihge Jaudian (LRN: 136514240419). Also deleted 1 attendance records.', '::1', NULL, '2025-11-08 09:00:14'),
-(19, 1, NULL, 'EDIT_BADGE', 'Updated badge: Perfect Attendance', '::1', NULL, '2026-02-03 09:21:55'),
-(20, 1, NULL, 'DELETE_SCHEDULE', 'Deleted schedule: Default Schedule', '::1', NULL, '2026-02-03 09:48:32'),
-(21, 1, NULL, 'DELETE_SCHEDULE', 'Deleted schedule: Default Schedule', '::1', NULL, '2026-02-03 09:48:35'),
-(22, 1, NULL, 'DELETE_SCHEDULE', 'Deleted schedule: Default Schedule', '::1', NULL, '2026-02-03 09:48:38'),
-(23, 1, NULL, 'DELETE_BADGE', 'Deleted badge: Perfect Attendance', '::1', NULL, '2026-02-03 09:49:12'),
-(24, 1, NULL, 'DELETE_BADGE', 'Deleted badge: On-Time Champ', '::1', NULL, '2026-02-03 09:49:14'),
-(25, 1, NULL, 'DELETE_BADGE', 'Deleted badge: Most Improved', '::1', NULL, '2026-02-03 09:49:17'),
-(26, 1, NULL, 'DELETE_BADGE', 'Deleted badge: Early Bird', '::1', NULL, '2026-02-03 09:49:19'),
-(27, 1, NULL, 'DELETE_BADGE', 'Deleted badge: Consistent Achiever', '::1', NULL, '2026-02-03 09:49:20'),
-(28, 1, NULL, 'DELETE_BADGE', 'Deleted badge: Perfect Attendance', '::1', NULL, '2026-02-03 09:49:22'),
-(29, 1, NULL, 'DELETE_BADGE', 'Deleted badge: On-Time Champ', '::1', NULL, '2026-02-03 09:49:24'),
-(30, 1, NULL, 'DELETE_BADGE', 'Deleted badge: Most Improved', '::1', NULL, '2026-02-03 09:49:26'),
-(31, 1, NULL, 'DELETE_BADGE', 'Deleted badge: Early Bird', '::1', NULL, '2026-02-03 09:49:28'),
-(32, 1, NULL, 'DELETE_BADGE', 'Deleted badge: Consistent Achiever', '::1', NULL, '2026-02-03 09:49:30'),
-(33, 1, NULL, 'DELETE_BADGE', 'Deleted badge: Perfect Attendance', '::1', NULL, '2026-02-03 09:49:32'),
-(34, 1, NULL, 'DELETE_BADGE', 'Deleted badge: On-Time Champ', '::1', NULL, '2026-02-03 09:49:34'),
-(35, 1, NULL, 'DELETE_BADGE', 'Deleted badge: Most Improved', '::1', NULL, '2026-02-03 09:49:36'),
-(36, 1, NULL, 'DELETE_BADGE', 'Deleted badge: Early Bird', '::1', NULL, '2026-02-03 09:49:38'),
-(37, 1, NULL, 'DELETE_BADGE', 'Deleted badge: Consistent Achiever', '::1', NULL, '2026-02-03 09:49:40'),
-(38, 1, NULL, 'DELETE_STUDENT', 'Deleted student: Zach Reihge Jaudian (LRN: 136514240419). Also deleted 1 attendance records.', '::1', NULL, '2026-02-03 09:56:03'),
-(39, 1, NULL, 'DELETE_STUDENT', 'Deleted student: Zach Reihge Jaudian (LRN: 136514240419). Also deleted 0 attendance records.', '::1', NULL, '2026-02-03 10:33:37'),
-(40, 1, NULL, 'EDIT_SECTION', 'Updated section: KALACHUCHI', '::1', NULL, '2026-02-03 10:50:27'),
-(41, 1, NULL, 'EDIT_SCHEDULE', 'Updated schedule: Default Schedule', '::1', NULL, '2026-02-03 10:53:15'),
-(42, 1, NULL, 'LOGOUT', 'Admin logged out', '::1', NULL, '2026-02-03 11:34:27'),
-(43, 1, NULL, 'ADD_TEACHER', 'Added teacher: Habib Jaudian (ID: 1)', '::1', NULL, '2026-02-03 11:38:04');
-
 -- --------------------------------------------------------
 
 --
@@ -336,9 +249,6 @@ CREATE TABLE `admin_users` (
 --
 -- Dumping data for table `admin_users`
 --
-
-INSERT INTO `admin_users` (`id`, `username`, `password`, `email`, `full_name`, `role`, `is_active`, `last_login`, `created_at`, `updated_at`, `reset_token`, `reset_token_expires`) VALUES
-(1, 'admin', '0192023a7bbd73250516f069df18b500', 'asjclaveria.attendance@gmail.com', 'System Administrator', 'admin', 1, '2026-02-03 11:34:38', '2025-11-07 06:18:21', '2026-02-03 11:34:38', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -368,11 +278,6 @@ CREATE TABLE `attendance` (
 -- Dumping data for table `attendance`
 --
 
-INSERT INTO `attendance` (`id`, `lrn`, `date`, `morning_time_in`, `morning_time_out`, `section`, `status`, `email_sent`, `remarks`, `created_at`, `updated_at`, `afternoon_time_in`, `afternoon_time_out`, `is_late_morning`, `is_late_afternoon`) VALUES
-(8, '136511140086', '2026-01-30', '08:42:19', '08:43:11', 'Grade 12', 'present', 0, NULL, '2026-01-30 00:42:19', '2026-01-30 00:43:11', NULL, NULL, 0, 0),
-(9, '136544140602', '2026-01-30', '08:45:57', NULL, 'Grade 12', 'present', 0, NULL, '2026-01-30 00:45:57', '2026-01-30 00:45:57', NULL, NULL, 0, 0),
-(10, '136514240419', '2026-02-03', '18:48:03', '19:32:49', 'Grade 7', 'present', 0, NULL, '2026-02-03 10:48:03', '2026-02-03 11:32:49', NULL, NULL, 0, 0);
-
 -- --------------------------------------------------------
 
 --
@@ -400,9 +305,6 @@ CREATE TABLE `attendance_schedules` (
 -- Dumping data for table `attendance_schedules`
 --
 
-INSERT INTO `attendance_schedules` (`id`, `schedule_name`, `grade_level`, `section_id`, `morning_start`, `morning_end`, `morning_late_after`, `afternoon_start`, `afternoon_end`, `afternoon_late_after`, `is_default`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Default Schedule', NULL, NULL, '07:00:00', '12:00:00', '07:30:00', '13:00:00', '21:30:00', '13:30:00', 1, 1, '2026-02-03 07:58:57', '2026-02-03 10:53:15');
-
 -- --------------------------------------------------------
 
 --
@@ -428,13 +330,6 @@ CREATE TABLE `badges` (
 --
 -- Dumping data for table `badges`
 --
-
-INSERT INTO `badges` (`id`, `badge_name`, `badge_description`, `badge_icon`, `badge_color`, `criteria_type`, `criteria_value`, `criteria_period`, `applicable_roles`, `points`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Perfect Attendance', 'No absences for the entire month', 'award', '#ffd700', 'perfect_attendance', 0, 'monthly', 'student,teacher', 50, 1, '2026-02-03 07:58:57', '2026-02-03 09:21:54'),
-(2, 'On-Time Champ', '20 consecutive on-time arrivals', 'fa-clock', '#4CAF50', 'on_time_streak', 20, 'daily', 'student,teacher', 30, 1, '2026-02-03 07:58:57', '2026-02-03 07:58:57'),
-(3, 'Most Improved', 'Significant attendance improvement over previous month', 'fa-chart-line', '#2196F3', 'most_improved', 20, 'monthly', 'student,teacher', 40, 1, '2026-02-03 07:58:57', '2026-02-03 07:58:57'),
-(4, 'Early Bird', 'Arrived early for 10 consecutive days', 'fa-sun', '#FF9800', 'early_bird', 10, 'daily', 'student,teacher', 25, 1, '2026-02-03 07:58:57', '2026-02-03 07:58:57'),
-(5, 'Consistent Achiever', '100% attendance for the week', 'fa-trophy', '#9C27B0', 'consistent', 5, 'weekly', 'student,teacher', 20, 1, '2026-02-03 07:58:57', '2026-02-03 07:58:57');
 
 -- --------------------------------------------------------
 
@@ -487,16 +382,6 @@ CREATE TABLE `sections` (
 -- Dumping data for table `sections`
 --
 
-INSERT INTO `sections` (`id`, `grade_level`, `section_name`, `adviser`, `school_year`, `is_active`, `created_at`, `updated_at`, `am_start_time`, `am_late_threshold`, `am_end_time`, `pm_start_time`, `pm_late_threshold`, `pm_end_time`) VALUES
-(2, '7', 'KALACHUCHI', '', '2025-2026', 1, '2025-11-08 07:09:10', '2026-02-03 10:50:27', '07:30:00', '08:00:00', '12:00:00', '13:00:00', '13:30:00', '17:00:00'),
-(3, '7', 'Integrity', '', '2025-2026', 1, '2025-11-08 08:39:56', '2025-11-08 08:39:56', '07:30:00', '08:00:00', '12:00:00', '13:00:00', '13:30:00', '17:00:00'),
-(4, '8', 'Excellence', '', '2025-2026', 1, '2025-11-08 08:40:24', '2025-11-08 08:40:24', '07:30:00', '08:00:00', '12:00:00', '13:00:00', '13:30:00', '17:00:00'),
-(5, '9', 'Evangalization', '', '2025-2026', 1, '2025-11-08 08:40:39', '2025-11-08 08:40:39', '07:30:00', '08:00:00', '12:00:00', '13:00:00', '13:30:00', '17:00:00'),
-(6, '10', 'Social Responsibility', '', '2025-2026', 1, '2025-11-08 08:40:54', '2025-11-08 08:40:54', '07:30:00', '08:00:00', '12:00:00', '13:00:00', '13:30:00', '17:00:00'),
-(7, '11', 'Peace', '', '2025-2026', 1, '2025-11-08 08:41:06', '2025-11-08 08:41:06', '07:30:00', '08:00:00', '12:00:00', '13:00:00', '13:30:00', '17:00:00'),
-(8, '12', 'Justice', '', '2025-2026', 1, '2025-11-08 08:41:23', '2025-11-08 08:41:23', '07:30:00', '08:00:00', '12:00:00', '13:00:00', '13:30:00', '17:00:00'),
-(9, '12', 'BARBERA', NULL, '2026-2027', 1, '2026-01-30 00:41:27', '2026-01-30 00:41:27', '07:30:00', '08:00:00', '12:00:00', '13:00:00', '13:30:00', '17:00:00');
-
 -- --------------------------------------------------------
 
 --
@@ -538,13 +423,6 @@ CREATE TABLE `sms_templates` (
 -- Dumping data for table `sms_templates`
 --
 
-INSERT INTO `sms_templates` (`id`, `template_name`, `template_type`, `message_template`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'student_late', 'late', 'LATE NOTICE: {name} arrived late at {time} on {date}. - ASJ Attendance System', 1, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(2, 'student_absent', 'absent', 'ABSENT NOTICE: {name} was marked absent on {date}. Please contact the school if this is incorrect. - ASJ Attendance System', 1, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(3, 'student_time_in', 'time_in', '{name} has arrived at school at {time} on {date}. - ASJ Attendance System', 1, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(4, 'student_time_out', 'time_out', '{name} has left school at {time} on {date}. - ASJ Attendance System', 1, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(5, 'behavior_alert', 'alert', 'ATTENTION: {name} has been flagged for {status}. Please contact the guidance office. - ASJ Attendance System', 1, '2026-02-03 07:58:57', '2026-02-03 09:47:40');
-
 -- --------------------------------------------------------
 
 --
@@ -570,11 +448,6 @@ CREATE TABLE `students` (
 -- Dumping data for table `students`
 --
 
-INSERT INTO `students` (`id`, `lrn`, `first_name`, `middle_name`, `last_name`, `sex`, `email`, `class`, `section`, `qr_code`, `created_at`, `mobile_number`) VALUES
-(10, '136511140086', 'Mark Gian', 'Aquino', 'Jacob', 'Male', 'markgianjacob52', 'Grade 12', 'BARBERA', 'uploads/qrcodes/student_10.png', '2026-01-30 00:41:27', ''),
-(11, '136544140602', 'John Carlo', 'Moises', 'Miode', 'Male', 'miodecarlo@gmai', 'Grade 12', 'BARBERA', 'uploads/qrcodes/student_11.png', '2026-01-30 00:44:32', ''),
-(13, '136514240419', 'Zach Reihge', 'Dalisay', 'Jaudian', 'Male', 'welie10jaudian@gmail.com', 'Grade 7', 'KALACHUCHI', 'uploads/qrcodes/student_13.png', '2026-02-03 10:33:58', '09997670753');
-
 -- --------------------------------------------------------
 
 --
@@ -597,23 +470,6 @@ CREATE TABLE `system_settings` (
 --
 -- Dumping data for table `system_settings`
 --
-
-INSERT INTO `system_settings` (`id`, `setting_key`, `setting_value`, `setting_type`, `setting_group`, `description`, `is_editable`, `updated_by`, `created_at`, `updated_at`) VALUES
-(1, 'morning_session_start', '06:00', 'string', 'attendance', 'Morning session start time', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(2, 'morning_session_end', '12:00', 'string', 'attendance', 'Morning session end time', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(3, 'afternoon_session_start', '12:00', 'string', 'attendance', 'Afternoon session start time', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(4, 'afternoon_session_end', '18:00', 'string', 'attendance', 'Afternoon session end time', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(5, 'sms_enabled', '0', 'boolean', 'notifications', 'Enable SMS notifications', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(6, 'sms_provider', 'semaphore', 'string', 'notifications', 'SMS gateway provider', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(7, 'sms_on_late', '1', 'boolean', 'notifications', 'Send SMS on late arrival', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(8, 'sms_on_absent', '1', 'boolean', 'notifications', 'Send SMS on absence', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(9, 'behavior_monitoring_enabled', '1', 'boolean', 'monitoring', 'Enable behavior monitoring', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(10, 'late_threshold_weekly', '3', 'number', 'monitoring', 'Late occurrences per week to trigger alert', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(11, 'absence_threshold_consecutive', '2', 'number', 'monitoring', 'Consecutive absences to trigger alert', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(12, 'badges_enabled', '1', 'boolean', 'badges', 'Enable badge system', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(13, 'badge_notifications', '1', 'boolean', 'badges', 'Notify users when badges are earned', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(14, 'school_name', 'Academy of St. Joseph Claveria, Cagayan Inc.', 'string', 'school', 'School name', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40'),
-(15, 'school_year', '2025-2026', 'string', 'school', 'Current school year', 1, NULL, '2026-02-03 07:58:57', '2026-02-03 09:47:40');
 
 -- --------------------------------------------------------
 
@@ -641,9 +497,6 @@ CREATE TABLE `teachers` (
 --
 -- Dumping data for table `teachers`
 --
-
-INSERT INTO `teachers` (`id`, `employee_id`, `first_name`, `middle_name`, `last_name`, `sex`, `mobile_number`, `email`, `department`, `position`, `qr_code`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, '1', 'Habib', 'Dalisay', 'Jaudian', 'Male', '09997670753', 'jaudianhabib879@gmail.com', 'Science', 'Subject Teacher', 'uploads/qrcodes/teacher_1.png', 1, '2026-02-03 11:38:04', '2026-02-03 11:38:04');
 
 -- --------------------------------------------------------
 
