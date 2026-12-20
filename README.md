@@ -166,8 +166,8 @@ This system was developed as part of a research project to modernize and streaml
    ```php
    define('DB_HOST', 'localhost');
    define('DB_NAME', 'asj_attendease_db');
-   define('DB_USER', 'your_mysql_username');
-   define('DB_PASS', 'your_mysql_password');
+define('DB_USER', getenv('DB_USER') ?: '');
+define('DB_PASS', getenv('DB_PASS') ?: '');
    ```
 
 2. **Email Configuration** (optional): Edit `config/email_config.php` for password reset:
@@ -698,8 +698,8 @@ Create new report pages in `admin/` folder:
 // Check config/db_config.php
 define('DB_HOST', 'localhost');      // Correct host?
 define('DB_NAME', 'asj_attendease_db'); // Database exists?
-define('DB_USER', 'root');           // Correct username?
-define('DB_PASS', '');               // Correct password?
+define('DB_USER', getenv('DB_USER') ?: '');
+define('DB_PASS', getenv('DB_PASS') ?: '');
 ```
 - **Verify MySQL Running**: XAMPP Control Panel → MySQL → Start
 - **Test Connection**: 
@@ -1177,5 +1177,6 @@ The following features have been implemented in the latest updates to the projec
 - **QR Code Utilities**: Regenerate QR code functionality and organized QR code storage in uploads/qrcodes/.
 
 If you'd like, I can also add a short changelog section with version numbers and dates, or extract these into a separate `CHANGELOG.md` file.
-#   A S J  
+#   A S J 
+ 
  

@@ -30,7 +30,7 @@ return [
         // Make sure your PC and Phone are on the SAME WiFi network
         'api_url' => 'http://192.168.1.XXX:8080/v1/sms', 
         
-        'api_key' => '', // Leave empty if your app doesn't use one, or put the password here
+        'api_key' => getenv('SMS_CUSTOM_API_KEY') ?: '', // Set SMS_CUSTOM_API_KEY in the server environment when required.
         'method' => 'POST',
         'headers' => [
             'Content-Type: application/json',

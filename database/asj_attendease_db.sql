@@ -52,14 +52,6 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `MarkTimeIn` (IN `p_lrn` VARCHAR(13)
         SIGNAL SQLSTATE '45000' 
         SET MESSAGE_TEXT = 'Student not found';
     END IF;
-    
-    -- Insert or update attendance record
-    INSERT INTO attendance (lrn, date, time_in, section, status, email_sent)
-    VALUES (p_lrn, p_date, p_time, v_section, 'time_in', FALSE)
-    ON DUPLICATE KEY UPDATE 
-        time_in = p_time,
-        status = 'time_in',
-        updated_at = CURRENT_TIMESTAMP;
 END$$
 
 CREATE DEFINER=`root`@`localhost` PROCEDURE `MarkTimeOut` (IN `p_lrn` VARCHAR(13), IN `p_date` DATE, IN `p_time` TIME)   BEGIN
@@ -98,16 +90,6 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `RegisterStudent` (IN `p_lrn` VARCHA
         SET MESSAGE_TEXT = 'Invalid LRN format. Must be 11-13 digits.';
     END IF;
     
-    -- Insert student record
-    INSERT INTO students (
-        lrn, first_name, middle_name, last_name, 
-        gender, email, class, section
-    )
-    VALUES (
-        p_lrn, p_first_name, p_middle_name, p_last_name,
-        p_gender, p_email, p_class, p_section
-    );
-    
     COMMIT;
 END$$
 
@@ -130,17 +112,6 @@ CREATE TABLE `admin_activity_log` (
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Admin activity audit log';
 
---
--- Dumping data for table `admin_activity_log`
---
-
-INSERT INTO `admin_activity_log` (`id`, `admin_id`, `username`, `action`, `details`, `ip_address`, `user_agent`, `created_at`) VALUES
-(1, 1, NULL, 'LOGOUT', 'Admin logged out', '::1', NULL, '2025-11-07 08:05:20'),
-(2, 1, NULL, 'DELETE_STUDENT', 'Deleted student: Zach Reihge Jaudian (LRN: 136514240419). Also deleted 0 attendance records.', '::1', NULL, '2025-11-07 08:14:57'),
-(3, 1, NULL, 'EDIT_SECTION', 'Updated section: KALACHUCHI', '::1', NULL, '2025-11-07 08:49:22'),
-(4, 1, NULL, 'DELETE_STUDENT', 'Deleted student: Zach Reihge Jaudian (LRN: 136514240419). Also deleted 0 attendance records.', '::1', NULL, '2025-11-07 08:51:10'),
-(5, 1, NULL, 'DELETE_SECTION', 'Deleted section: KALACHUCHI', '::1', NULL, '2025-11-07 08:51:23');
-
 -- --------------------------------------------------------
 
 --
@@ -159,13 +130,6 @@ CREATE TABLE `admin_users` (
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Admin and staff user accounts';
-
---
--- Dumping data for table `admin_users`
---
-
-INSERT INTO `admin_users` (`id`, `username`, `password`, `email`, `full_name`, `role`, `is_active`, `last_login`, `created_at`, `updated_at`) VALUES
-(1, 'admin', '0192023a7bbd73250516f069df18b500', 'asjclaveria.attendance@gmail.com', 'System Administrator', 'admin', 1, '2025-11-07 08:06:16', '2025-11-07 06:18:21', '2025-11-07 08:06:16');
 
 -- --------------------------------------------------------
 
